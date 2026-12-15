@@ -111,3 +111,27 @@ collections:
       - { label: Дата (ГГГГ-ММ-ДД), name: date, widget: string, required: false }
       - { label: Вид акт, name: kind, widget: select, options: ['Решение','Определение','Присъда','Тълкувателен акт','Друг'] }
       - { label: PDF съдебен акт, name: pdf, widget: file, media_folder: '/uploads/court', public_folder: '/uploads/court', choose_url: false, hint: 'Само измислени или надлежно обезличени документи. Хранилището е публично.' }
+
+  - name: site_settings
+    label: Редакция на сайта
+    delete: false
+    editor: { preview: false }
+    files:
+      - name: general
+        label: Съдържание и настройки на ПИС
+        file: site-config.json
+        format: json
+        fields:
+          - { label: "Държава в заглавната част", name: header_state, widget: string }
+          - { label: "Заглавие на сайта", name: header_title, widget: string }
+          - { label: "Подзаглавие", name: header_subtitle, widget: string }
+          - { label: "Текст в долната част", name: footer_text, widget: string }
+          - { label: "Заглавие на началния панел", name: home_panel, widget: string }
+          - { label: "Основно заглавие на началната страница", name: home_title, widget: string }
+          - { label: "Уводен текст", name: home_text, widget: text }
+          - { label: "Съобщение на началната страница", name: home_notice, widget: text, required: false }
+          - { label: "Предназначение на системата", name: about_purpose, widget: text }
+          - { label: "История на системата", name: about_history, widget: text }
+          - { label: "Поддръжка и отговорност", name: about_maintenance, widget: text }
+          - { label: "Брой последни актове на началната страница", name: recent_count, widget: number, min: 1, max: 30, value_type: int }
+          - { label: "Показване на съдебната практика", name: court_public, widget: boolean }
