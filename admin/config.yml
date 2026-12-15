@@ -1,0 +1,113 @@
+# След създаване на новия сайт в Decap Turbo заменете само YOUR-NEW-TURBO-SITE-ID.
+backend:
+  name: turbo-github
+  turbo_site_id: YOUR-NEW-TURBO-SITE-ID
+  branch: main
+local_backend: true
+media_folder: uploads
+public_folder: /uploads
+locale: en
+collections:
+  - name: acts
+    label: Нормативни актове
+    label_singular: Нормативен акт
+    folder: content/acts
+    create: true
+    delete: false
+    extension: json
+    format: json
+    identifier_field: code
+    slug: '{{fields.code}}'
+    summary: '{{title}} — {{type}}'
+    sortable_fields: [title, type, year, date]
+    view_filters:
+      - { label: Кодекси, field: type, pattern: '^Кодекс$' }
+      - { label: Закони, field: type, pattern: '^Закон$' }
+    editor: { preview: false }
+    fields:
+      - { label: Постоянен код (латиница), name: code, widget: string, pattern: ['^[a-z0-9][a-z0-9_-]*$', 'Малки латински букви, цифри, тире.'], hint: 'Уникален код. Не го променяйте след създаване.' }
+      - { label: Наименование, name: title, widget: string }
+      - { label: Вид акт, name: type, widget: select, options: ['Конституция','Кодекс','Органичен закон','Закон','Наредба','Правилник','Постановление','Тарифа','Инструкция','Друг нормативен акт'] }
+      - { label: Органичен характер, name: organic, widget: boolean, default: false, required: false }
+      - { label: Брой ДВ, name: number, widget: string, required: false }
+      - { label: Година, name: year, widget: string, required: false }
+      - { label: Дата на обнародване (ГГГГ-ММ-ДД), name: date, widget: string, required: false }
+      - { label: В сила от (ГГГГ-ММ-ДД), name: effective, widget: string, required: false }
+      - { label: Последно изменение (ГГГГ-ММ-ДД), name: updated, widget: string, required: false }
+      - { label: Статус, name: status, widget: select, options: ['Обнародван','Действащ','Отменен','Непосочен'], default: 'Обнародван' }
+      - { label: Архив, name: archived, widget: boolean, default: false, required: false }
+      - { label: Пълен текст, name: body, widget: text, hint: 'Празен ред между абзаците. ## част, ### глава, #### раздел, :: продължение на заглавие, ::: заглавие на член. Не променяйте маркерите на таблиците и изображенията.' }
+      - label: Исторически редакции
+        name: history
+        widget: list
+        required: false
+        summary: '{{fields.label}}'
+        fields:
+          - { label: Наименование на редакцията, name: label, widget: string }
+          - { label: Дата (ГГГГ-ММ-ДД), name: date, widget: string, required: false }
+          - { label: Пълен предишен текст, name: body, widget: text }
+  - name: gazette
+    label: Държавен вестник
+    label_singular: Брой на ДВ
+    folder: content/gazette
+    create: true
+    delete: false
+    extension: json
+    format: json
+    identifier_field: code
+    slug: '{{fields.code}}'
+    summary: 'Бр. {{number}}/{{year}} — {{date}}'
+    sortable_fields: [year, number, date]
+    editor: { preview: false }
+    fields:
+      - { label: Код на броя (напр. 2026-001), name: code, widget: string, pattern: ['^[0-9]{4}-[0-9]{3,4}$', 'Година-три или четири цифри.'] }
+      - { label: Година, name: year, widget: string, pattern: ['^[0-9]{4}$', 'Четири цифри.'] }
+      - { label: Номер на броя, name: number, widget: number, value_type: int, min: 1 }
+      - { label: Дата на издаване, name: date, widget: datetime, date_format: 'DD.MM.YYYY', time_format: false, format: 'YYYY-MM-DD' }
+      - { label: Вид, name: kind, widget: select, options: ['Редовен','Извънреден'], default: 'Редовен' }
+      - { label: Съдържание за търсене (само заглавия / видове актове), name: contents, widget: text, required: false, hint: 'Не е необходимо да въвеждате пълните текстове.' }
+      - { label: PDF брой, name: pdf, widget: file, media_folder: '/uploads/gazette', public_folder: '/uploads/gazette', choose_url: false }
+  - name: treaties
+    label: Международни договори
+    label_singular: Международен договор
+    folder: content/treaties
+    create: true
+    delete: false
+    extension: json
+    format: json
+    identifier_field: code
+    slug: '{{fields.code}}'
+    summary: '{{title}}'
+    sortable_fields: [title, date, status]
+    editor: { preview: false }
+    fields:
+      - { label: Постоянен код (латиница), name: code, widget: string, pattern: ['^[a-z0-9][a-z0-9_-]*$', 'Малки латински букви, цифри, тире.'] }
+      - { label: Наименование, name: title, widget: string }
+      - { label: Страни по договора, name: parties, widget: string }
+      - { label: Предмет, name: subject, widget: string, required: false }
+      - { label: Дата на подписване (ГГГГ-ММ-ДД), name: date, widget: string, required: false }
+      - { label: Ратификация / ДВ, name: ratification, widget: string, required: false }
+      - { label: В сила от (ГГГГ-ММ-ДД), name: effective, widget: string, required: false }
+      - { label: Статус, name: status, widget: select, options: ['Подписан','Ратифициран','В сила','Прекратен','Непосочен'] }
+      - { label: PDF договор, name: pdf, widget: file, media_folder: '/uploads/treaties', public_folder: '/uploads/treaties', choose_url: false }
+  - name: court
+    label: Съдебна практика (подготвителна секция)
+    label_singular: Съдебен акт
+    folder: content/court
+    create: true
+    delete: false
+    extension: json
+    format: json
+    identifier_field: code
+    slug: '{{fields.code}}'
+    summary: '{{title}} — {{court}}'
+    sortable_fields: [title, date, court]
+    editor: { preview: false }
+    fields:
+      - { label: Постоянен код (латиница), name: code, widget: string, pattern: ['^[a-z0-9][a-z0-9_-]*$', 'Малки латински букви, цифри, тире.'] }
+      - { label: Наименование, name: title, widget: string }
+      - { label: Съд, name: court, widget: string }
+      - { label: Номер на дело, name: case, widget: string }
+      - { label: Дата (ГГГГ-ММ-ДД), name: date, widget: string, required: false }
+      - { label: Вид акт, name: kind, widget: select, options: ['Решение','Определение','Присъда','Тълкувателен акт','Друг'] }
+      - { label: PDF съдебен акт, name: pdf, widget: file, media_folder: '/uploads/court', public_folder: '/uploads/court', choose_url: false, hint: 'Само измислени или надлежно обезличени документи. Хранилището е публично.' }
