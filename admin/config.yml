@@ -1,4 +1,3 @@
-# След създаване на новия сайт в Decap Turbo заменете само YOUR-NEW-TURBO-SITE-ID.
 backend:
   name: turbo-github
   turbo_site_id: b646511c-1b1f-4247-ae3d-1a995b3b6d0e
