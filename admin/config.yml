@@ -12,7 +12,7 @@ collections:
     label_singular: Нормативен акт
     folder: content/acts
     create: true
-    delete: false
+    delete: true
     extension: json
     format: json
     identifier_field: code
@@ -50,7 +50,7 @@ collections:
     label_singular: Брой на ДВ
     folder: content/gazette
     create: true
-    delete: false
+    delete: true
     extension: json
     format: json
     identifier_field: code
@@ -71,7 +71,7 @@ collections:
     label_singular: Международен договор
     folder: content/treaties
     create: true
-    delete: false
+    delete: true
     extension: json
     format: json
     identifier_field: code
@@ -94,7 +94,7 @@ collections:
     label_singular: Съдебен акт
     folder: content/court
     create: true
-    delete: false
+    delete: true
     extension: json
     format: json
     identifier_field: code
