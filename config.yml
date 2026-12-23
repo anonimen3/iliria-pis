@@ -12,6 +12,7 @@ collections:
     label_singular: Нормативен акт
     folder: content/acts
     create: true
+    slug_collision: reject
     delete: true
     extension: json
     format: json
@@ -50,6 +51,7 @@ collections:
     label_singular: Брой на ДВ
     folder: content/gazette
     create: true
+    slug_collision: reject
     delete: true
     extension: json
     format: json
@@ -62,7 +64,7 @@ collections:
       - { label: Код на броя (напр. 2026-001), name: code, widget: string, pattern: ['^[0-9]{4}-[0-9]{3,4}$', 'Година-три или четири цифри.'] }
       - { label: Година, name: year, widget: string, pattern: ['^[0-9]{4}$', 'Четири цифри.'] }
       - { label: Номер на броя, name: number, widget: number, value_type: int, min: 1 }
-      - { label: Дата на издаване, name: date, widget: datetime, date_format: 'DD.MM.YYYY', time_format: false, format: 'YYYY-MM-DD' }
+      - { label: Дата на издаване, name: date, widget: datetime, hint: "Редовен брой: петък. Извънреден: всеки ден. Годината трябва да съвпада.", date_format: 'DD.MM.YYYY', time_format: false, format: 'YYYY-MM-DD' }
       - { label: Вид, name: kind, widget: select, options: ['Редовен','Извънреден'], default: 'Редовен' }
       - { label: Съдържание за търсене (само заглавия / видове актове), name: contents, widget: text, required: false, hint: 'Не е необходимо да въвеждате пълните текстове.' }
       - { label: PDF брой, name: pdf, widget: file, media_folder: '/uploads/gazette', public_folder: '/uploads/gazette', choose_url: false }
@@ -71,6 +73,7 @@ collections:
     label_singular: Международен договор
     folder: content/treaties
     create: true
+    slug_collision: reject
     delete: true
     extension: json
     format: json
@@ -94,6 +97,7 @@ collections:
     label_singular: Съдебен акт
     folder: content/court
     create: true
+    slug_collision: reject
     delete: true
     extension: json
     format: json
@@ -117,7 +121,7 @@ collections:
     editor: { preview: false }
     files:
       - name: general
-        label: Съдържание и настройки на ПИС
+        label: Общи настройки на ПИС
         file: site-config.json
         format: json
         fields:
@@ -132,5 +136,26 @@ collections:
           - { label: "Предназначение на системата", name: about_purpose, widget: text }
           - { label: "История на системата", name: about_history, widget: text }
           - { label: "Поддръжка и отговорност", name: about_maintenance, widget: text }
+          - { label: "Заглавие на секцията за характера на проекта", name: about_project_title, widget: string, default: "Характер на проекта", required: false }
+          - { label: "Информация за характера на проекта", name: about_project_text, widget: text, default: "Република Илирия е измислена държава.", required: false }
           - { label: "Брой последни актове на началната страница", name: recent_count, widget: number, min: 1, max: 30, value_type: int }
           - { label: "Показване на съдебната практика", name: court_public, widget: boolean }
+
+      - name: visibility
+        label: Управление на видимостта
+        file: settings/categories.json
+        format: json
+        fields:
+          - { label: "Автоматично скриване на празните категории", name: auto_hide_empty, widget: boolean, default: true }
+          - { label: "Конституция", name: constitution, widget: boolean, default: true }
+          - { label: "Кодекси", name: codes, widget: boolean, default: true }
+          - { label: "Органични закони", name: organic, widget: boolean, default: true }
+          - { label: "Закони", name: laws, widget: boolean, default: true }
+          - { label: "Наредби", name: regulations, widget: boolean, default: false }
+          - { label: "Правилници", name: rules, widget: boolean, default: true }
+          - { label: "Постановления", name: orders, widget: boolean, default: true }
+          - { label: "Тарифи", name: tariffs, widget: boolean, default: true }
+          - { label: "Инструкции", name: instructions, widget: boolean, default: true }
+          - { label: "Други нормативни актове", name: other, widget: boolean, default: true }
+          - { label: "Държавен вестник", name: gazette, widget: boolean, default: true }
+          - { label: "Международни договори", name: treaties, widget: boolean, default: true }
