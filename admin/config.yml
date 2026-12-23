@@ -133,14 +133,18 @@ collections:
           - { label: "Основно заглавие на началната страница", name: home_title, widget: string }
           - { label: "Уводен текст", name: home_text, widget: text }
           - { label: "Съобщение на началната страница", name: home_notice, widget: text, required: false }
-          - { label: "Предназначение на системата", name: about_purpose, widget: text }
-          - { label: "История на системата", name: about_history, widget: text }
-          - { label: "Поддръжка и отговорност", name: about_maintenance, widget: text }
+          - { label: "Предназначение на системата", name: about_purpose, widget: text, required: false }
+          - { label: "История на системата", name: about_history, widget: text, required: false }
+          - { label: "Поддръжка и отговорност", name: about_maintenance, widget: text, required: false }
           - { label: "Заглавие на секцията за характера на проекта", name: about_project_title, widget: string, default: "Характер на проекта", required: false }
           - { label: "Информация за характера на проекта", name: about_project_text, widget: text, default: "Република Илирия е измислена държава.", required: false }
           - { label: "Брой последни актове на началната страница", name: recent_count, widget: number, min: 1, max: 30, value_type: int }
           - { label: "Показване на съдебната практика", name: court_public, widget: boolean }
 
+          - { label: "Показвай предназначението", name: show_purpose, widget: boolean, default: true, required: false }
+          - { label: "Показвай историята", name: show_history, widget: boolean, default: true, required: false }
+          - { label: "Показвай поддръжката", name: show_maintenance, widget: boolean, default: true, required: false }
+          - { label: "Показвай раздела за характера на проекта", name: show_project, widget: boolean, default: true, required: false }
       - name: visibility
         label: Управление на видимостта
         file: settings/categories.json
@@ -159,3 +163,1037 @@ collections:
           - { label: "Други нормативни актове", name: other, widget: boolean, default: true }
           - { label: "Държавен вестник", name: gazette, widget: boolean, default: true }
           - { label: "Международни договори", name: treaties, widget: boolean, default: true }
+  - delete: false
+    name: portal
+    label: Държавен портал
+    files:
+    - name: settings
+      label: Начална страница и меню
+      file: portal-data/settings.json
+      format: json
+      fields:
+      - name: visible
+        label: Включи портала и връзката в ПИС
+        widget: boolean
+        required: false
+        default: true
+      - name: title
+        label: Заглавие
+        widget: string
+        required: true
+      - name: state
+        label: Име на държавата
+        widget: string
+        required: false
+      - name: motto
+        label: Девиз
+        widget: string
+        required: false
+      - name: footer
+        label: Долен колонтитул
+        widget: string
+        required: false
+      - name: notice
+        label: Съобщение на началната страница
+        widget: text
+        required: false
+      - name: limit
+        label: Публикации на началната страница
+        widget: number
+        required: true
+        min: 1
+        max: 25
+      - name: labels
+        label: Меню и надписи
+        widget: object
+        required: true
+        fields:
+        - name: home
+          label: Начало
+          widget: string
+          required: true
+        - name: news
+          label: Новини
+          widget: string
+          required: true
+        - name: organs
+          label: Държавни органи
+          widget: string
+          required: true
+        - name: decisions
+          label: Решения и съобщения
+          widget: string
+          required: true
+        - name: country
+          label: За Република Илирия
+          widget: string
+          required: true
+        - name: back
+          label: Правно-информационна система
+          widget: string
+          required: true
+        - name: role
+          label: Длъжност
+          widget: string
+          required: true
+        - name: latest
+          label: Последни публикации
+          widget: string
+          required: true
+        - name: more
+          label: Всички публикации
+          widget: string
+          required: true
+        - name: contents
+          label: Съдържание
+          widget: string
+          required: true
+        - name: attachments
+          label: Документи
+          widget: string
+          required: true
+        - name: empty
+          label: Все още няма публикации.
+          widget: string
+          required: true
+        - name: noresults
+          label: Няма съвпадения.
+          widget: string
+          required: true
+        - name: clear
+          label: Изчисти
+          widget: string
+          required: true
+        - name: search
+          label: Търсене по текст
+          widget: string
+          required: true
+        - name: all
+          label: Всички
+          widget: string
+          required: true
+        - name: date
+          label: Дата
+          widget: string
+          required: true
+        - name: source
+          label: Институция
+          widget: string
+          required: true
+        - name: kind
+          label: Вид публикация
+          widget: string
+          required: true
+        - name: name
+          label: Име
+          widget: string
+          required: true
+        - name: party
+          label: Парламентарна група
+          widget: string
+          required: true
+        - name: district
+          label: Избирателен район
+          widget: string
+          required: true
+        - name: members
+          label: Поименен списък
+          widget: string
+          required: true
+        - name: distribution
+          label: Разпределение по групи
+          widget: string
+          required: true
+        - name: leadership
+          label: Ръководство
+          widget: string
+          required: true
+        - name: composition
+          label: Състав
+          widget: string
+          required: true
+        - name: to_top
+          label: Към началото
+          widget: string
+          required: true
+        - name: news_link
+          label: Всички новини
+          widget: string
+          required: true
+        collapsed: true
+    - name: country
+      label: За Република Илирия
+      file: portal-data/country.json
+      format: json
+      fields:
+      - name: visible
+        label: Показвай на сайта
+        widget: boolean
+        required: false
+        default: true
+      - name: title
+        label: Заглавие
+        widget: string
+        required: true
+      - name: intro
+        label: Увод
+        widget: text
+        required: false
+      - name: flag
+        label: Знаме
+        widget: image
+        required: false
+        media_folder: /uploads/portal
+        public_folder: /uploads/portal
+      - name: flag_label
+        label: Надпис на знамето
+        widget: string
+        required: false
+      - name: crest
+        label: Герб
+        widget: image
+        required: false
+        media_folder: /uploads/portal
+        public_folder: /uploads/portal
+      - name: crest_label
+        label: Надпис на герба
+        widget: string
+        required: false
+      - name: facts
+        label: Данни в страничната таблица
+        widget: list
+        required: false
+        fields:
+        - name: label
+          label: Показател
+          widget: string
+          required: true
+        - name: value
+          label: Стойност
+          widget: string
+          required: true
+        collapsed: true
+      - name: sections
+        label: Раздели
+        widget: list
+        required: false
+        fields:
+        - name: title
+          label: Заглавие
+          widget: string
+          required: false
+        - name: body
+          label: Текст
+          widget: text
+          required: false
+          hint: 'Празен ред за нов абзац. За подзаглавие започни ред с ## и интервал.'
+        - name: image
+          label: Снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+        - name: caption
+          label: Надпис под снимката
+          widget: string
+          required: false
+        - name: table
+          label: Таблица
+          widget: text
+          required: false
+          hint: Първи ред за заглавия. По един ред на запис. Раздели колоните с | или постави копирани клетки от Excel.
+        collapsed: true
+  - name: portal_news
+    label: Портал • Публикации
+    label_singular: Публикация
+    folder: portal-data/posts
+    create: true
+    delete: true
+    extension: json
+    format: json
+    identifier_field: code
+    slug: '{{fields.code}}'
+    slug_collision: reject
+    summary: '{{date}} · {{kind}} · {{title}}'
+    sortable_fields:
+    - date
+    - title
+    - kind
+    - org
+    fields:
+    - name: published
+      label: Публикувай в портала
+      widget: boolean
+      required: false
+      default: false
+    - name: code
+      label: Идентификатор
+      widget: string
+      required: true
+      pattern:
+      - ^[a-z0-9][a-z0-9_-]*$
+      - Малки латински букви, цифри, тире и долна черта.
+      hint: Уникален адрес. Не променяй след първия запис.
+    - name: title
+      label: Заглавие
+      widget: string
+      required: true
+    - name: date
+      label: Дата на публикацията
+      widget: datetime
+      required: true
+      date_format: DD.MM.YYYY
+      time_format: false
+      format: YYYY-MM-DD
+      picker_utc: true
+    - name: kind
+      label: Вид
+      widget: select
+      required: true
+      options:
+      - Новина
+      - Изявление
+      - Обръщение
+      - Интервю
+      - Прессъобщение
+      - Решение
+      - Съобщение
+      hint: Решение и Съобщение са в отделния раздел. Останалите видове са в Новини.
+    - name: org
+      label: Институция
+      widget: select
+      required: true
+      options:
+      - label: Народно събрание
+        value: parliament
+      - label: Президентство
+        value: president
+      - label: Министерски съвет
+        value: cabinet
+      - label: Висш съдебен съвет
+        value: council
+      - label: Конституционен съд
+        value: court
+    - name: lead
+      label: Кратък текст под заглавието
+      widget: text
+      required: false
+    - name: cover
+      label: Заглавна снимка вдясно
+      widget: image
+      required: false
+      media_folder: /uploads/portal
+      public_folder: /uploads/portal
+    - name: caption
+      label: Надпис под снимката
+      widget: string
+      required: false
+    - name: body
+      label: Текст
+      widget: text
+      required: false
+      hint: 'Празен ред за нов абзац. За подзаглавие започни ред с ## и интервал.'
+    - name: gallery
+      label: Галерия
+      widget: list
+      required: false
+      fields:
+      - name: image
+        label: Снимка
+        widget: image
+        required: true
+        media_folder: /uploads/portal
+        public_folder: /uploads/portal
+      - name: caption
+        label: Надпис под снимката
+        widget: string
+        required: false
+      collapsed: true
+    - name: files
+      label: Приложения
+      widget: list
+      required: false
+      fields:
+      - name: title
+        label: Заглавие
+        widget: string
+        required: true
+      - name: pdf
+        label: PDF документ
+        widget: file
+        required: true
+        media_folder: /uploads/portal
+        public_folder: /uploads/portal
+        allow_multiple: false
+        choose_url: false
+      collapsed: true
+  - delete: false
+    name: portal_bodies
+    label: Държавни органи
+    files:
+    - name: parliament
+      label: Народно събрание
+      file: portal-data/parliament.json
+      format: json
+      fields:
+      - name: visible
+        label: Показвай на сайта
+        widget: boolean
+        required: false
+        default: true
+      - name: title
+        label: Заглавие
+        widget: string
+        required: true
+      - name: intro
+        label: Въведение
+        widget: text
+        required: false
+      - name: leaders
+        label: Ръководство и избрани лица
+        widget: list
+        required: false
+        fields:
+        - name: name
+          label: Име
+          widget: string
+          required: true
+        - name: role
+          label: Длъжност
+          widget: string
+          required: false
+        - name: image
+          label: Снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+        - name: bio
+          label: Биография
+          widget: text
+          required: false
+        collapsed: true
+      - name: roster
+        label: Действащи народни представители
+        widget: text
+        required: false
+        hint: Име | Група | Район. Един човек на ред, без заглавен ред. Може и директно от Excel. Достатъчно е само име.
+      - name: sections
+        label: Раздели
+        widget: list
+        required: false
+        fields:
+        - name: title
+          label: Заглавие
+          widget: string
+          required: false
+        - name: body
+          label: Текст
+          widget: text
+          required: false
+          hint: 'Празен ред за нов абзац. За подзаглавие започни ред с ## и интервал.'
+        - name: image
+          label: Снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+        - name: caption
+          label: Надпис под снимката
+          widget: string
+          required: false
+        - name: table
+          label: Таблица
+          widget: text
+          required: false
+          hint: Първи ред за заглавия. По един ред на запис. Раздели колоните с | или постави копирани клетки от Excel.
+        collapsed: true
+      - name: files
+        label: Приложения
+        widget: list
+        required: false
+        fields:
+        - name: title
+          label: Заглавие
+          widget: string
+          required: true
+        - name: pdf
+          label: PDF документ
+          widget: file
+          required: true
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+          allow_multiple: false
+          choose_url: false
+        collapsed: true
+    - name: president
+      label: Президентство
+      file: portal-data/president.json
+      format: json
+      fields:
+      - name: visible
+        label: Показвай на сайта
+        widget: boolean
+        required: false
+        default: true
+      - name: title
+        label: Заглавие
+        widget: string
+        required: true
+      - name: intro
+        label: Въведение
+        widget: text
+        required: false
+      - name: leaders
+        label: Ръководство и избрани лица
+        widget: list
+        required: false
+        fields:
+        - name: name
+          label: Име
+          widget: string
+          required: true
+        - name: role
+          label: Длъжност
+          widget: string
+          required: false
+        - name: image
+          label: Снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+        - name: bio
+          label: Биография
+          widget: text
+          required: false
+        collapsed: true
+      - name: roster
+        label: Текущ състав
+        widget: text
+        required: false
+        hint: Име | Длъжност. Един човек на ред, без заглавен ред. Може и директно от Excel. Достатъчно е само име.
+      - name: sections
+        label: Раздели
+        widget: list
+        required: false
+        fields:
+        - name: title
+          label: Заглавие
+          widget: string
+          required: false
+        - name: body
+          label: Текст
+          widget: text
+          required: false
+          hint: 'Празен ред за нов абзац. За подзаглавие започни ред с ## и интервал.'
+        - name: image
+          label: Снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+        - name: caption
+          label: Надпис под снимката
+          widget: string
+          required: false
+        - name: table
+          label: Таблица
+          widget: text
+          required: false
+          hint: Първи ред за заглавия. По един ред на запис. Раздели колоните с | или постави копирани клетки от Excel.
+        collapsed: true
+      - name: files
+        label: Приложения
+        widget: list
+        required: false
+        fields:
+        - name: title
+          label: Заглавие
+          widget: string
+          required: true
+        - name: pdf
+          label: PDF документ
+          widget: file
+          required: true
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+          allow_multiple: false
+          choose_url: false
+        collapsed: true
+    - name: cabinet
+      label: Министерски съвет
+      file: portal-data/cabinet.json
+      format: json
+      fields:
+      - name: visible
+        label: Показвай на сайта
+        widget: boolean
+        required: false
+        default: true
+      - name: title
+        label: Заглавие
+        widget: string
+        required: true
+      - name: intro
+        label: Въведение
+        widget: text
+        required: false
+      - name: leaders
+        label: Ръководство и избрани лица
+        widget: list
+        required: false
+        fields:
+        - name: name
+          label: Име
+          widget: string
+          required: true
+        - name: role
+          label: Длъжност
+          widget: string
+          required: false
+        - name: image
+          label: Снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+        - name: bio
+          label: Биография
+          widget: text
+          required: false
+        collapsed: true
+      - name: roster
+        label: Текущ състав
+        widget: text
+        required: false
+        hint: Име | Длъжност. Един човек на ред, без заглавен ред. Може и директно от Excel. Достатъчно е само име.
+      - name: sections
+        label: Раздели
+        widget: list
+        required: false
+        fields:
+        - name: title
+          label: Заглавие
+          widget: string
+          required: false
+        - name: body
+          label: Текст
+          widget: text
+          required: false
+          hint: 'Празен ред за нов абзац. За подзаглавие започни ред с ## и интервал.'
+        - name: image
+          label: Снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+        - name: caption
+          label: Надпис под снимката
+          widget: string
+          required: false
+        - name: table
+          label: Таблица
+          widget: text
+          required: false
+          hint: Първи ред за заглавия. По един ред на запис. Раздели колоните с | или постави копирани клетки от Excel.
+        collapsed: true
+      - name: files
+        label: Приложения
+        widget: list
+        required: false
+        fields:
+        - name: title
+          label: Заглавие
+          widget: string
+          required: true
+        - name: pdf
+          label: PDF документ
+          widget: file
+          required: true
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+          allow_multiple: false
+          choose_url: false
+        collapsed: true
+    - name: council
+      label: Висш съдебен съвет
+      file: portal-data/council.json
+      format: json
+      fields:
+      - name: visible
+        label: Показвай на сайта
+        widget: boolean
+        required: false
+        default: true
+      - name: title
+        label: Заглавие
+        widget: string
+        required: true
+      - name: intro
+        label: Въведение
+        widget: text
+        required: false
+      - name: leaders
+        label: Ръководство и избрани лица
+        widget: list
+        required: false
+        fields:
+        - name: name
+          label: Име
+          widget: string
+          required: true
+        - name: role
+          label: Длъжност
+          widget: string
+          required: false
+        - name: image
+          label: Снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+        - name: bio
+          label: Биография
+          widget: text
+          required: false
+        collapsed: true
+      - name: roster
+        label: Текущ състав
+        widget: text
+        required: false
+        hint: Име | Длъжност. Един човек на ред, без заглавен ред. Може и директно от Excel. Достатъчно е само име.
+      - name: sections
+        label: Раздели
+        widget: list
+        required: false
+        fields:
+        - name: title
+          label: Заглавие
+          widget: string
+          required: false
+        - name: body
+          label: Текст
+          widget: text
+          required: false
+          hint: 'Празен ред за нов абзац. За подзаглавие започни ред с ## и интервал.'
+        - name: image
+          label: Снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+        - name: caption
+          label: Надпис под снимката
+          widget: string
+          required: false
+        - name: table
+          label: Таблица
+          widget: text
+          required: false
+          hint: Първи ред за заглавия. По един ред на запис. Раздели колоните с | или постави копирани клетки от Excel.
+        collapsed: true
+      - name: files
+        label: Приложения
+        widget: list
+        required: false
+        fields:
+        - name: title
+          label: Заглавие
+          widget: string
+          required: true
+        - name: pdf
+          label: PDF документ
+          widget: file
+          required: true
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+          allow_multiple: false
+          choose_url: false
+        collapsed: true
+    - name: court
+      label: Конституционен съд
+      file: portal-data/court.json
+      format: json
+      fields:
+      - name: visible
+        label: Показвай на сайта
+        widget: boolean
+        required: false
+        default: true
+      - name: title
+        label: Заглавие
+        widget: string
+        required: true
+      - name: intro
+        label: Въведение
+        widget: text
+        required: false
+      - name: leaders
+        label: Ръководство и избрани лица
+        widget: list
+        required: false
+        fields:
+        - name: name
+          label: Име
+          widget: string
+          required: true
+        - name: role
+          label: Длъжност
+          widget: string
+          required: false
+        - name: image
+          label: Снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+        - name: bio
+          label: Биография
+          widget: text
+          required: false
+        collapsed: true
+      - name: roster
+        label: Текущ състав
+        widget: text
+        required: false
+        hint: Име | Длъжност. Един човек на ред, без заглавен ред. Може и директно от Excel. Достатъчно е само име.
+      - name: sections
+        label: Раздели
+        widget: list
+        required: false
+        fields:
+        - name: title
+          label: Заглавие
+          widget: string
+          required: false
+        - name: body
+          label: Текст
+          widget: text
+          required: false
+          hint: 'Празен ред за нов абзац. За подзаглавие започни ред с ## и интервал.'
+        - name: image
+          label: Снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+        - name: caption
+          label: Надпис под снимката
+          widget: string
+          required: false
+        - name: table
+          label: Таблица
+          widget: text
+          required: false
+          hint: Първи ред за заглавия. По един ред на запис. Раздели колоните с | или постави копирани клетки от Excel.
+        collapsed: true
+      - name: files
+        label: Приложения
+        widget: list
+        required: false
+        fields:
+        - name: title
+          label: Заглавие
+          widget: string
+          required: true
+        - name: pdf
+          label: PDF документ
+          widget: file
+          required: true
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+          allow_multiple: false
+          choose_url: false
+        collapsed: true
+  - delete: false
+    name: pis_texts
+    label: Текстове на ПИС
+    files:
+    - name: labels
+      label: ПИС • Меню, заглавия и помощ
+      file: portal-data/labels.json
+      format: json
+      fields:
+      - name: home
+        label: Начало
+        widget: string
+        required: true
+      - name: catalog
+        label: Нормативни актове
+        widget: string
+        required: true
+      - name: search
+        label: Търсене
+        widget: string
+        required: true
+      - name: gazette
+        label: Държавен вестник
+        widget: string
+        required: true
+      - name: treaties
+        label: Международни договори
+        widget: string
+        required: true
+      - name: court
+        label: Съдебна практика
+        widget: string
+        required: true
+      - name: about
+        label: За системата
+        widget: string
+        required: true
+      - name: map
+        label: Карта на сайта
+        widget: string
+        required: true
+      - name: help
+        label: Помощ
+        widget: string
+        required: true
+      - name: admin
+        label: Администрация
+        widget: string
+        required: true
+      - name: side
+        label: Навигация
+        widget: string
+        required: true
+      - name: quick
+        label: Бърз достъп
+        widget: string
+        required: true
+      - name: recent
+        label: Актове по обнародване
+        widget: string
+        required: true
+      - name: changes
+        label: Последни изменения
+        widget: string
+        required: true
+      - name: archive
+        label: Архив на актовете
+        widget: string
+        required: true
+      - name: searchhelp
+        label: Помощ при търсене
+        widget: string
+        required: true
+      - name: about_heading
+        label: За правно-информационната система
+        widget: string
+        required: true
+      - name: purpose
+        label: Предназначение
+        widget: string
+        required: true
+      - name: history
+        label: История на системата
+        widget: string
+        required: true
+      - name: maintenance
+        label: Поддръжка и отговорност
+        widget: string
+        required: true
+      - name: help_heading
+        label: Помощ при работа
+        widget: string
+        required: true
+      - name: registers
+        label: Информационни регистри
+        widget: string
+        required: true
+      - name: notice
+        label: Съобщение
+        widget: string
+        required: true
+      - name: search_heading
+        label: Търсене в нормативната база
+        widget: string
+        required: true
+      - name: full
+        label: Пълен списък
+        widget: string
+        required: true
+      - name: allacts
+        label: Пълен каталог на нормативните актове
+        widget: string
+        required: true
+      - name: constitution
+        label: Конституция
+        widget: string
+        required: true
+      - name: codes
+        label: Кодекси
+        widget: string
+        required: true
+      - name: organic
+        label: Органични закони
+        widget: string
+        required: true
+      - name: laws
+        label: Закони
+        widget: string
+        required: true
+      - name: regulations
+        label: Наредби
+        widget: string
+        required: true
+      - name: rules
+        label: Правилници
+        widget: string
+        required: true
+      - name: orders
+        label: Постановления
+        widget: string
+        required: true
+      - name: tariffs
+        label: Тарифи
+        widget: string
+        required: true
+      - name: instructions
+        label: Инструкции
+        widget: string
+        required: true
+      - name: other
+        label: Други нормативни актове
+        widget: string
+        required: true
+      - name: search_hint
+        label: Търсене по думи, заглавие, вид акт, брой и година на ДВ.
+        widget: string
+        required: true
+      - name: results
+        label: Резултати
+        widget: string
+        required: true
+      - name: gazette_hint
+        label: Електронни броеве и архив
+        widget: string
+        required: true
+      - name: treaties_hint
+        label: Регистър и текстове на договорите
+        widget: string
+        required: true
+      - name: court_hint
+        label: Регистър на съдебните актове
+        widget: string
+        required: true
+      - name: help_text
+        label: Текст на помощта
+        widget: text
+        required: false
+      - name: extra
+        label: Допълнителни раздели в „За системата“
+        widget: list
+        required: false
+        fields:
+        - name: title
+          label: Заглавие
+          widget: string
+          required: true
+        - name: body
+          label: Текст
+          widget: text
+          required: true
+        collapsed: true

@@ -33,24 +33,30 @@ def write(path,content,listed=True):
   content=content.replace('</head>','<meta name="robots" content="noindex"></head>',1)
  p=O/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(content,encoding='utf-8');PAGES.append(str(path))
 
+from portal import Portal
+portal=Portal(R)
+L=portal.pis
+CATS={key:(slug,L.get(slug,name)) for key,(slug,name) in CATS.items()}
+def ui_label(key):return E(L.get(key,''))
 def nav(prefix='',active=''):
  items=[('index.html','Начало','home'),('catalog.html','Нормативни актове','catalog'),('search.html','Търсене','search'),('darzhaven-vestnik/index.html','Държавен вестник','gazette'),('dogovori/index.html','Международни договори','treaties')]
  items=[item for item in items if item[2] not in ('gazette','treaties') or visible_section(item[2])]
  if COURT:items.append(('sadebna-praktika/index.html','Съдебна практика','court'))
+ if portal.visible:items.append(('portal/index.html',portal.title,'portal'))
  items.append(('about.html','За системата','about'))
- return '<nav class="tabs" aria-label="Главно меню">'+''.join(f'<a {"class=active" if k==active else ""} href="{prefix+u}">{E(t)}</a>' for u,t,k in items)+'</nav>'
+ return '<nav class="tabs" aria-label="Главно меню">'+''.join(f'<a {"class=active" if k==active else ""} href="{prefix+u}">{E(L.get(k,t))}</a>' for u,t,k in items)+'</nav>'
 
 def side(prefix=''):
- items=([('acts/constitution.html','Конституция')] if 'Конституция' in visible_types and 'constitution' in visible_codes else [])+[(f'catalog.html#{v[0]}',v[1]) for typ,v in CATS.items() if typ in visible_types]
- quick=[('catalog.html#recent','Актове по обнародване'),('catalog.html#changes','Последни изменения'),('catalog.html#archive','Архив на актовете'),('help.html','Помощ при търсене')]
+ items=([('acts/constitution.html',L['constitution'])] if 'Конституция' in visible_types and 'constitution' in visible_codes else [])+[(f'catalog.html#{v[0]}',v[1]) for typ,v in CATS.items() if typ in visible_types]
+ quick=[('catalog.html#recent',L['recent']),('catalog.html#changes',L['changes']),('catalog.html#archive',L['archive']),('help.html',L['searchhelp'])]
  def links(heading,ls):return '<section class="panel"><h2>'+heading+'</h2><ul>'+''.join(f'<li><a href="{prefix+u}">{E(t)}</a></li>' for u,t in ls)+'</ul></section>'
- return '<aside class="side">'+links('Навигация',items)+links('Бърз достъп',quick)+'</aside>'
+ return '<aside class="side">'+links(ui_label('side'),items)+links(ui_label('quick'),quick)+'</aside>'
 
 def head(title,prefix,desc=''):
  return f'<!doctype html><html lang="bg"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="{E(desc or title+" — правно-информационен проект за измислената Република Илирия.")}"><title>{E(title)} | ПИС Илирия</title><link rel="icon" href="{prefix}assets/favicon.png"><link rel="stylesheet" href="{prefix}assets/style.css"></head>'
 
 def shell(title,content,prefix='',active='',sidebar=True,crumb=None,extra=''):
- return head(title,prefix)+f'''<body><div class="wrap"><header class="mast"><div class="utility"><a href="{prefix}index.html">Начало</a> | <a href="{prefix}sitemap.html">Карта на сайта</a> | <a href="{prefix}help.html">Помощ</a> | <a href="{prefix}about.html">За системата</a> | <a href="{prefix}admin/">Администрация</a></div><div class="brand"><a href="{prefix}index.html"><img class="crest" src="{prefix}assets/gerb.webp" alt="Герб на Република Илирия"></a><div class="name"><div class="state">{setting("header_state")}</div><h1>{setting("header_title")}</h1><p>{setting("header_subtitle")}</p></div></div></header>{nav(prefix,active)}<div class="crumb"><a href="{prefix}index.html">ПИС</a> &gt; {E(crumb or title)}</div><div class="layout{' single' if not sidebar else ''}">{side(prefix) if sidebar else ''}<main>{content}</main></div><footer class="foot"><span>{setting("footer_text")}</span><span><a href="{prefix}about.html">За системата</a> | <a href="{prefix}sitemap.html">Карта на сайта</a></span></footer></div>{extra}</body></html>'''
+ return head(title,prefix)+f'''<body><div class="wrap"><header class="mast"><div class="utility"><a href="{prefix}index.html">{ui_label("home")}</a> | <a href="{prefix}sitemap.html">{ui_label("map")}</a> | <a href="{prefix}help.html">{ui_label("help")}</a> | <a href="{prefix}about.html">{ui_label("about")}</a> | <a href="{prefix}admin/">{ui_label("admin")}</a></div><div class="brand"><a href="{prefix}index.html"><img class="crest" src="{prefix}assets/gerb.webp" alt="Герб на Република Илирия"></a><div class="name"><div class="state">{setting("header_state")}</div><h1>{setting("header_title")}</h1><p>{setting("header_subtitle")}</p></div></div></header>{nav(prefix,active)}<div class="crumb"><a href="{prefix}index.html">ПИС</a> &gt; {E(crumb or title)}</div><div class="layout{' single' if not sidebar else ''}">{side(prefix) if sidebar else ''}<main>{content}</main></div><footer class="foot"><span>{setting("footer_text")}</span><span><a href="{prefix}about.html">{ui_label("about")}</a> | <a href="{prefix}sitemap.html">{ui_label("map")}</a></span></footer></div>{extra}</body></html>'''
 
 def panel(t,b):return f'<section class="panel"><h2>{E(t)}</h2><div class="panelbody">{b}</div></section>'
 def read(folder):
@@ -193,17 +199,17 @@ active=[d for d in visible_records if not d.get('archived')];order=sorted(active
 searchform='''<form class="search" id="searchform"><div class="field"><label for="keyword">Думи:</label><input id="keyword" name="q" type="search" placeholder="Заглавие или текст"></div><div class="field"><label for="kind">Вид акт:</label><select id="kind" name="type"><option value="">Всички актове</option>'''+''.join(f'<option>{E(x)}</option>' for x in ['Конституция',*CATS] if x in visible_types)+'''</select></div><div class="field"><label for="number">Брой ДВ:</label><input id="number" name="number" inputmode="numeric"></div><div class="field"><label for="year">Година:</label><input id="year" name="year" inputmode="numeric"></div><div class="field"><label for="scope">Обхват:</label><select id="scope" name="scope"><option value="all">Заглавие и текст</option><option value="title">Само заглавие</option></select></div><div class="actions"><button type="submit">Търси</button> <button type="reset">Изчисти</button></div></form>'''
 constitution_home='<a href="acts/constitution.html">Конституция на Република Илирия</a> · ' if 'Конституция' in visible_types and 'constitution' in visible_codes else ''
 register_links=''
-if visible_section('gazette'):register_links+='<a href="darzhaven-vestnik/index.html"><strong>Държавен вестник</strong><small>Електронни броеве и архив</small></a>'
-if visible_section('treaties'):register_links+='<a href="dogovori/index.html"><strong>Международни договори</strong><small>Регистър и текстове на договорите</small></a>'
-if COURT:register_links+='<a href="sadebna-praktika/index.html"><strong>Съдебна практика</strong><small>Регистър на съдебните актове</small></a>'
-write('index.html',shell('Начало',panel(SET['home_panel'],f'<div class="intro"><div><h2>{setting("home_title")}</h2>{paragraphs(SET["home_text"])}<p>{constitution_home}<a href="catalog.html">Пълен каталог на нормативните актове</a></p></div></div>')+(panel('Съобщение',paragraphs(SET['home_notice'])) if SET.get('home_notice') else '')+panel('Търсене в нормативната база',searchform.replace('id="searchform"','action="search.html" method="get"'))+(panel('Информационни регистри','<div class="register-links">'+register_links+'</div>') if register_links else '')+panel('Актове по обнародване',table(order[:max(1,min(30,int(SET.get("recent_count") or 6)))])+'<p><a href="catalog.html#recent">Пълен списък</a></p>'),active='home'))
-cat=('<section class="panel" id="constitution"><h2>Конституция</h2><div class="panelbody">'+('<a href="acts/constitution.html">КОНСТИТУЦИЯ НА РЕПУБЛИКА ИЛИРИЯ</a>' if 'constitution' in visible_codes else '<p class="empty">Няма въведени актове.</p>')+'</div></section>') if 'Конституция' in visible_types else ''
+if visible_section('gazette'):register_links+='<a href="darzhaven-vestnik/index.html"><strong>'+ui_label('gazette')+'</strong><small>'+ui_label('gazette_hint')+'</small></a>'
+if visible_section('treaties'):register_links+='<a href="dogovori/index.html"><strong>'+ui_label('treaties')+'</strong><small>'+ui_label('treaties_hint')+'</small></a>'
+if COURT:register_links+='<a href="sadebna-praktika/index.html"><strong>'+ui_label('court')+'</strong><small>'+ui_label('court_hint')+'</small></a>'
+write('index.html',shell(L['home'],panel(SET['home_panel'],f'<div class="intro"><div><h2>{setting("home_title")}</h2>{paragraphs(SET["home_text"])}<p>{constitution_home}<a href="catalog.html">{ui_label("allacts")}</a></p></div></div>')+(panel(L['notice'],paragraphs(SET['home_notice'])) if SET.get('home_notice') else '')+panel(L['search_heading'],searchform.replace('id="searchform"','action="search.html" method="get"'))+(panel(L['registers'],'<div class="register-links">'+register_links+'</div>') if register_links else '')+panel(L['recent'],table(order[:max(1,min(30,int(SET.get("recent_count") or 6)))])+'<p><a href="catalog.html#recent">'+ui_label('full')+'</a></p>'),active='home'))
+cat=('<section class="panel" id="constitution"><h2>'+ui_label('constitution')+'</h2><div class="panelbody">'+('<a href="acts/constitution.html">КОНСТИТУЦИЯ НА РЕПУБЛИКА ИЛИРИЯ</a>' if 'constitution' in visible_codes else '<p class="empty">Няма въведени актове.</p>')+'</div></section>') if 'Конституция' in visible_types else ''
 for typ,(slug,label) in CATS.items():
  if typ not in visible_types:continue
  cat+=f'<section class="panel" id="{slug}"><h2>{E(label)}</h2><div class="panelbody">{table(sorted([d for d in active if d["type"]==typ],key=lambda d:d["title"]))}</div></section>'
-cat+='<section class="panel" id="recent"><h2>Актове по обнародване</h2><div class="panelbody">'+table(order)+'</div></section><section class="panel" id="changes"><h2>Последни изменения</h2><div class="panelbody">'+table(sorted([d for d in active if d.get('updated')],key=lambda d:d['updated'],reverse=True))+'</div></section><section class="panel" id="archive"><h2>Архив</h2><div class="panelbody">'+table([d for d in visible_records if d.get('archived')])+'</div></section>'
-write('catalog.html',shell('Нормативни актове',cat,active='catalog'))
-write('search.html',shell('Търсене',panel('Търсене в нормативната база',searchform+'<p class="subtle">Търсене по думи, заглавие, вид акт, брой и година на ДВ.</p>')+panel('Резултати','<div id="results" aria-live="polite">Въведете критерии за търсене.</div><noscript>За пълнотекстово търсене е необходим JavaScript. <a href="catalog.html">Към статичния каталог.</a></noscript>'),active='search',extra='<script src="assets/search.js"></script>'))
+cat+='<section class="panel" id="recent"><h2>'+ui_label('recent')+'</h2><div class="panelbody">'+table(order)+'</div></section><section class="panel" id="changes"><h2>'+ui_label('changes')+'</h2><div class="panelbody">'+table(sorted([d for d in active if d.get('updated')],key=lambda d:d['updated'],reverse=True))+'</div></section><section class="panel" id="archive"><h2>'+ui_label('archive')+'</h2><div class="panelbody">'+table([d for d in visible_records if d.get('archived')])+'</div></section>'
+write('catalog.html',shell(L['catalog'],cat,active='catalog'))
+write('search.html',shell(L['search'],panel(L['search_heading'],searchform+'<p class="subtle">'+ui_label('search_hint')+'</p>')+panel(L['results'],'<div id="results" aria-live="polite">Въведете критерии за търсене.</div><noscript>За пълнотекстово търсене е необходим JavaScript. <a href="catalog.html">Към статичния каталог.</a></noscript>'),active='search',extra='<script src="assets/search.js"></script>'))
 # Full text index is split per act and fetched on demand; title search needs only metadata.
 if (O/'search-data').is_dir():
  for old in (O/'search-data').glob('*.json'):old.unlink()
@@ -216,7 +222,7 @@ def register(kind,title,sub,rows,labels,filters,bodyclass):
  header='<thead><tr>'+''.join(f'<th>{E(x)}</th>' for x in labels)+'</tr></thead>'
  body=''.join('<tr id="'+E(code)+'" '+ ' '.join(f'data-{k}="{E(v)}"' for k,v in vals.items())+'>'+''.join(f'<td>{x}</td>' for x in cells)+'</tr>' for code,vals,cells in rows)
  empty='<p class="empty" id="registry-empty"'+(' hidden' if rows else '')+'>Няма публикувани записи.</p>'
- content=f'''<body class="registry {bodyclass}"><div class="registry-wrap"><header class="registry-head"><img src="../assets/gerb.webp" alt="Герб"><div><h1>{E(title)}</h1><p>{E(sub)}</p></div></header><nav class="registry-nav"><a href="../index.html">Към ПИС</a> | <a href="./index.html">Архив / регистър</a></nav><main><form class="registry-search" id="registry-search">{fields}<button type="submit">Търси</button> <button type="reset">Изчисти</button></form>{empty}<table class="data" id="registry-table"{' hidden' if not rows else ''}>{header}<tbody>{body}</tbody></table><p id="reg-count" aria-live="polite"></p></main><footer><a href="../about.html">За системата</a> • <a href="../admin/">Администрация</a></footer></div><script src="../assets/register.js"></script></body></html>'''
+ content=f'''<body class="registry {bodyclass}"><div class="registry-wrap"><header class="registry-head"><img src="../assets/gerb.webp" alt="Герб"><div><h1>{E(title)}</h1><p>{E(sub)}</p></div></header><nav class="registry-nav"><a href="../index.html">Към ПИС</a> | <a href="./index.html">Архив / регистър</a></nav><main><form class="registry-search" id="registry-search">{fields}<button type="submit">Търси</button> <button type="reset">Изчисти</button></form>{empty}<table class="data" id="registry-table"{' hidden' if not rows else ''}>{header}<tbody>{body}</tbody></table><p id="reg-count" aria-live="polite"></p></main><footer><a href="../about.html">{ui_label("about")}</a> • <a href="../admin/">{ui_label("admin")}</a></footer></div><script src="../assets/register.js"></script></body></html>'''
  write(kind+'/index.html',head(title,prefix)+content,listed=visible_section(bodyclass))
 
 def pdf_link(d):
@@ -234,16 +240,25 @@ if COURT:
  for d in sorted(courts,key=lambda d:d.get('date',''),reverse=True):
   title=d.get('title','');court=d.get('court','');case=d.get('case','');date=d.get('date','');kind=d.get('kind','');rows.append((d['code'],dict(title=title,court=court,case=case,year=date[:4],kind=kind),[E(title),E(court),E(case),E(displaydate(date)),E(kind),pdf_link(d)]))
  register('sadebna-praktika','СЪДЕБНА ПРАКТИКА','Регистър на съдебните актове на Република Илирия',rows,['Акт','Съд','Дело','Дата','Вид','Документ'],[('title','Наименование'),('court','Съд'),('case','Номер на дело'),('year','Година'),('kind','Вид')],'court')
-about='<h3>Предназначение</h3>'+paragraphs(SET['about_purpose'])+'<h3>История на системата</h3>'+paragraphs(SET['about_history'])+'<h3>Поддръжка и отговорност</h3>'+paragraphs(SET['about_maintenance'])
-if str(SET.get('about_project_text') or '').strip():
+about=''
+for key in ('purpose','history','maintenance'):
+ value=SET.get('about_'+key,'')
+ if SET.get("show_"+key,True) and str(value or '').strip():about+='<h3>'+ui_label(key)+'</h3>'+paragraphs(value)
+if SET.get('show_project',True) and str(SET.get('about_project_text') or '').strip():
  about+=('<h3>'+setting('about_project_title')+'</h3>' if str(SET.get('about_project_title') or '').strip() else '')+paragraphs(SET['about_project_text'])
-write('about.html',shell('За системата',panel('За правно-информационната система',about),active='about'))
-write('help.html',shell('Помощ',panel('Помощ при работа','<p>Използвайте каталога или търсачката по ключови думи. За конкретен член отворете акта и въведете номера в полето „Към член“ (Конституцията се отваря директно като текст). За връзка към конкретен член използвайте бутона „Връзка“ до него. За чист печат на текста използвайте „Версия за печат“. Исторически редакции се появяват след добавянето им от редактора.</p>')))
-links=[('index.html','Начало'),('catalog.html','Нормативни актове'),('search.html','Търсене'),('about.html','За системата'),('help.html','Помощ')]
-if visible_section('gazette'):links.append(('darzhaven-vestnik/index.html','Държавен вестник'))
-if visible_section('treaties'):links.append(('dogovori/index.html','Международни договори'))
-if COURT:links.append(('sadebna-praktika/index.html','Съдебна практика'))
-write('sitemap.html',shell('Карта на сайта',panel('Раздели','<ul>'+''.join(f'<li><a href="{u}">{E(t)}</a></li>' for u,t in links)+'</ul>')+panel('Нормативни актове','<ul class="directory">'+''.join(f'<li><a href="acts/{d["code"]}.html">{E(d["title"])}</a></li>' for d in sorted(visible_records,key=lambda d:d['title']))+'</ul>')))
+for block in L.get('extra') or []:
+ if block.get('body'):about+='<h3>'+E(block.get('title',''))+'</h3>'+paragraphs(block['body'])
+write('about.html',shell(L['about'],panel(L['about_heading'],about),active='about'))
+write('help.html',shell(L['help'],panel(L['help_heading'],paragraphs(L.get('help_text','')))))
+links=[('index.html',L['home']),('catalog.html',L['catalog']),('search.html',L['search']),('about.html',L['about']),('help.html',L['help'])]
+if visible_section('gazette'):links.append(('darzhaven-vestnik/index.html',L['gazette']))
+if visible_section('treaties'):links.append(('dogovori/index.html',L['treaties']))
+if COURT:links.append(('sadebna-praktika/index.html',L['court']))
+if (O/'portal').is_dir():
+ for old in (O/'portal').glob('*.html'):old.unlink()
+portal.generate(write)
+if portal.visible:links.append(('portal/index.html',portal.title))
+write('sitemap.html',shell(L['map'],panel('Раздели','<ul>'+''.join(f'<li><a href="{u}">{E(t)}</a></li>' for u,t in links)+'</ul>')+panel(L['catalog'],'<ul class="directory">'+''.join(f'<li><a href="acts/{d["code"]}.html">{E(d["title"])}</a></li>' for d in sorted(visible_records,key=lambda d:d['title']))+'</ul>')))
 
 # Absolute sitemap only when deployment URL known; no fabricated hostname.
 if BASE:
