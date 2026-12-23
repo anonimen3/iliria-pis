@@ -558,6 +558,11 @@ collections:
           label: Име
           widget: string
           required: true
+        - name: uid
+          label: Код от поименния списък (при съименници)
+          widget: string
+          required: false
+          pattern: ['^[a-z0-9][a-z0-9_-]{0,63}$', 'Малки латински букви, цифри, тире и долна черта.']
         - name: role
           label: Длъжност
           widget: string
@@ -577,7 +582,62 @@ collections:
         label: Действащи народни представители
         widget: text
         required: false
-        hint: Име | Група | Район. Един човек на ред, без заглавен ред. Може и директно от Excel. Достатъчно е само име.
+        hint: 'Име | Група | Район | Код. Само името е задължително. Един човек на ред, без заглавен ред. При съименници въведи различни кодове, например ivan-1 и ivan-2. Може и директно от Excel.'
+      - name: member_title
+        label: Надпис в депутатските профили
+        widget: string
+        required: false
+        default: Народен представител
+      - name: bio_title
+        label: Заглавие на биографията
+        widget: string
+        required: false
+        default: Биография
+      - name: profiles
+        label: Допълнителни данни за избрани депутати
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.name}}'
+        hint: 'Всички от списъка имат профили автоматично. Добавяй тук само лицата, за които имаш още данни. За ръководството можеш да използваш и полетата по-горе.'
+        fields:
+        - name: name
+          label: Име (както е в поименния списък)
+          widget: string
+          required: true
+        - name: uid
+          label: Код от поименния списък (при съименници)
+          widget: string
+          required: false
+          pattern: ['^[a-z0-9][a-z0-9_-]{0,63}$', 'Малки латински букви, цифри, тире и долна черта.']
+        - name: role
+          label: Длъжност
+          widget: string
+          required: false
+        - name: image
+          label: Снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+        - name: bio
+          label: Биография
+          widget: text
+          required: false
+        - name: facts
+          label: Други данни
+          widget: list
+          required: false
+          fields:
+          - { name: label, label: Показател, widget: string }
+          - { name: value, label: Стойност, widget: string }
+        - name: sections
+          label: Допълнителни раздели
+          widget: list
+          required: false
+          fields:
+          - { name: title, label: Заглавие, widget: string }
+          - { name: body, label: Текст, widget: text }
       - name: sections
         label: Раздели
         widget: list

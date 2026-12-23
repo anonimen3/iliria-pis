@@ -187,17 +187,106 @@ class Portal:
         kinds=sorted({p['kind'] for p in posts})
         return '<div data-filter>'+self.filters([('org',l['source'],sources),('kind',l['kind'],[(x,x) for x in kinds]),('date','',[])],l['search'])+''.join(self.story(p,archive=True) for p in posts)+'</div>'
 
-    def roster(self,org):
-        records=[]
-        for line in rows(org.get('roster')):
-            if line[0]:
-                records.append((line+['',''])[:3])
+    def deputies(self,org):
+        """One page per current representative. A biography is optional."""
+        import unicodedata
+        import zlib
+        from collections import Counter
+        def norm(value):
+            return unicodedata.normalize('NFC',' '.join((value or '').casefold().split()))
+        def code(value):
+            result=norm(value)
+            if result and not re.fullmatch('[a-z0-9][a-z0-9_-]{0,63}',result):
+                raise ValueError('Невалиден код на народен представител: '+result)
+            return result
+        entries=[]
+        for row in rows(org.get('roster')):
+            if row[0]:
+                name,party,district,uid=(row+['','',''])[:4]
+                entries.append(dict(name=name,party=party,district=district,uid=code(uid)))
+        leaders=org.get('leaders') or []
+        # An office holder may be listed before the full membership is entered.
+        by_name=Counter(norm(m['name']) for m in entries)
+        explicit={m['uid'] for m in entries if m['uid']}
+        office={}
+        for i,p in enumerate(leaders):
+            n,uid=norm(p['name']),code(p.get('uid'))
+            if uid and uid in explicit:
+                match=next(m for m in entries if m['uid']==uid)
+            elif not uid and by_name[n]==1:
+                match=next(m for m in entries if norm(m['name'])==n)
+            elif by_name[n]==0:
+                match=dict(name=p['name'],party='',district='',uid=uid,office_only=True)
+                entries.append(match)
+                by_name[n]+=1
+                if uid:
+                    explicit.add(uid)
+            else:
+                print('WARNING: За еднозначна връзка с ръководството въведи съвпадащ код за '+p['name'])
+                continue
+            match['office']=p
+            office[i]=match
+        extras={}
+        for p in org.get('profiles') or []:
+            uid=code(p.get('uid'))
+            n=norm(p.get('name'))
+            key=('id',uid) if uid else ('name',n)
+            if key in extras:
+                raise ValueError('Две допълнения за един профил: '+str(key[1]))
+            extras[key]=p
+        slugs=set()
+        for m in entries:
+            n,uid=norm(m['name']),m['uid']
+            if uid:
+                slug='mp-id-'+uid
+            else:
+                if by_name[n]>1:
+                    raise ValueError('Добави различни кодове в четвъртата колона за съименниците: '+m['name'])
+                slug='mp-%08x' % zlib.crc32(n.encode('utf-8'))
+            if slug in slugs:
+                raise ValueError('Повтарящ се адрес на депутат. Провери кодовете за '+m['name'])
+            slugs.add(slug)
+            m['url']=slug+'.html'
+            extra=extras.pop(('id',uid),None) if uid else None
+            if extra is None and by_name[n]==1:
+                extra=extras.pop(('name',n),None)
+            m['extra']=extra or {}
+            self.profile(org,m,slug)
+        if extras:
+            print('WARNING: Допълнителни данни без съответстващ профил:',list(extras))
+        return [m for m in entries if not m.get('office_only')],office
+
+    def profile(self,org,m,slug):
+        labels=self.labels
+        name=m['name']
+        leader=m.get('office',{})
+        data=m['extra']
+        title=org.get('member_title') or 'Народен представител'
+        position=leader.get('role') or data.get('role')
+        image=self.figure(data.get('image') or leader.get('image'),'',name,'portrait')
+        bio=data.get('bio') or leader.get('bio')
+        info=[(labels['party'],m['party']),(labels['district'],m['district'])]
+        info.extend((x.get('label'),x.get('value')) for x in data.get('facts') or [])
+        cells=''.join('<tr><th scope="row">'+esc(k)+'</th><td>'+esc(v)+'</td></tr>' for k,v in info if k and v)
+        back='parliament.html' if m.get('office_only') else 'parliament.html#members'
+        text='<p>‹ '+link(back,org['title'] if m.get('office_only') else labels['members'])+'</p>'
+        text+='<h1>'+esc(name)+'</h1><div class="person">'+image+'<div><div class="role">'+esc(title)+'</div>'
+        text+='<h3>'+esc(position or org['title'])+'</h3></div></div>'
+        if cells:
+            text+='<table>'+cells+'</table>'
+        if bio:
+            text+=heading(org.get('bio_title') or 'Биография')+prose(bio)
+        text+=self.sections(data)
+        self.page(slug,name,'organs','<div class="columns"><div>'+text+'</div>'+self.rail()+'</div>')
+
+    def roster(self,records):
         if not records:
             return ''
         l=self.labels
         groups={}
         districts=set()
-        for _,g,d in records:
+        for m in records:
+            g,d=m['party'],m['district']
             if g:
                 groups[g]=groups.get(g,0)+1
             if d:
@@ -210,22 +299,25 @@ class Portal:
         labels=[l['name']]+[t for k,t,v in opts if v]
         head='<tr>'+''.join('<th>'+esc(x)+'</th>' for x in labels)+'</tr>'
         body=''
-        for name,g,d in records:
-            cells=[name]+([g] if groups else [])+([d] if districts else [])
-            body+=f'<tr data-row data-words="{esc(name)}" data-party="{esc(g)}" data-district="{esc(d)}">'+''.join('<td>'+esc(x)+'</td>' for x in cells)+'</tr>'
-        return summary+heading(l['members'])+'<div data-filter>'+search+'<div class="scroll"><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div>'
+        for m in records:
+            name,g,d=m['name'],m['party'],m['district']
+            cells=([g] if groups else [])+([d] if districts else [])
+            body+=f'<tr data-row data-words="{esc(name)}" data-party="{esc(g)}" data-district="{esc(d)}"><td>'+link(m["url"],name)+'</td>'+''.join('<td>'+esc(x)+'</td>' for x in cells)+'</tr>'
+        return summary+'<section id="members">'+heading(l['members'])+'<div data-filter>'+search+'<div class="scroll"><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div></div></section>'
 
     def institution(self,key,org):
         l=self.labels
         people=''
-        for person in org.get('leaders') or []:
+        members,office=self.deputies(org) if key=='parliament' else ([],{})
+        for i,person in enumerate(org.get('leaders') or []):
+            person_name='<a style="text-decoration:underline" href="'+office[i]['url']+'">'+esc(person['name'])+'</a>' if i in office else esc(person['name'])
             image=self.figure(person.get('image'),'',person['name'],'portrait')
-            people+='<article class="person">'+image+'<div><h3>'+esc(person['name'])+'</h3><div class="role">'+esc(person.get('role'))+'</div>'+prose(person.get('bio'))+'</div></article>'
+            people+='<article class="person">'+image+'<div><h3>'+person_name+'</h3><div class="role">'+esc(person.get('role'))+'</div>'+prose(person.get('bio'))+'</div></article>'
         text='<h1>'+esc(org['title'])+'</h1>'+prose(org.get('intro'))
         if people:
             text+=heading(l['leadership'])+people
         if key=='parliament':
-            text+=self.roster(org)
+            text+=self.roster(members)
         else:
             members=list(rows(org.get('roster')))
             if members:
