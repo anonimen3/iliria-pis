@@ -7,9 +7,9 @@
   "regulations": false,
   "rules": true,
   "orders": true,
-  "tariffs": true,
-  "instructions": true,
-  "other": true,
+  "tariffs": false,
+  "instructions": false,
+  "other": false,
   "gazette": true,
-  "treaties": true
+  "treaties": false
 }
