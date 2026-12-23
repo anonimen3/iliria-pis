@@ -1,0 +1,15 @@
+{
+  "auto_hide_empty": true,
+  "constitution": true,
+  "codes": true,
+  "organic": true,
+  "laws": true,
+  "regulations": false,
+  "rules": true,
+  "orders": true,
+  "tariffs": true,
+  "instructions": true,
+  "other": true,
+  "gazette": true,
+  "treaties": true
+}
