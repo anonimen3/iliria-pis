@@ -6,7 +6,7 @@
   "laws": true,
   "regulations": false,
   "rules": true,
-  "orders": true,
+  "orders": false,
   "tariffs": false,
   "instructions": false,
   "other": false,
