@@ -36,3 +36,17 @@ body{font-family:Arial,Helvetica,sans-serif}.wrap{max-width:1180px}.mast{backgro
   .legal-table tr,.legal-image{break-inside:avoid;page-break-inside:avoid}
   .legal-image img{max-width:100%;max-height:230mm;object-fit:contain}
 }
+
+/* PIS 1.2.3 — parts and illustrated legal annexes. */
+.legal h2.legal-part{font-size:23px;margin:1.75em 0 .7em}
+.toc .toc-level-1{font-weight:bold}
+.legal-table .legal-image-cell{min-width:100px;width:24%;vertical-align:middle}
+.legal-table-image{display:block;text-align:center}
+.legal-table-image img{display:block;width:auto;height:auto;max-width:min(100%,230px);max-height:140px;margin:0 auto;object-fit:contain}
+.missing-image{font-style:italic}
+@media print{
+  .legal h2.legal-part{font-size:16pt}
+  .legal-table thead{display:table-header-group}
+  .legal-table .legal-image-cell{min-width:0}
+  .legal-table-image img{max-width:100%;max-height:40mm}
+}

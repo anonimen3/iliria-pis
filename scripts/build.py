@@ -141,6 +141,58 @@ def linkline(t,prefix,history=False):
   out.append(E(t[pos:m.start()]));out.append(f'<a href="{prefix}acts/{code}.html#чл-{key}">{E(m[0])}</a>');pos=m.end()
  out.append(E(t[pos:]));return ''.join(out).replace('\n','<br>')
 
+# Support Markdown tables and illustrations alongside the original PIS syntax.
+# Older uploads placed KDvP illustrations in two repository-root folders.
+EXTRA_IMAGES={}
+MD_IMAGE=re.compile(r'!\[([^\]\n]*)\]\(([^()\n]+)\)')
+IMAGE_EXTS={'.png','.jpg','.jpeg','.gif','.webp','.avif'}
+def resolve_image(value):
+ path=str(value or '').replace('\\','/').lstrip('/')
+ if Path(path).suffix.lower() not in IMAGE_EXTS:return ''
+ found=cleanfile(path)
+ if found and (R/found).resolve().is_relative_to((R/'uploads').resolve()):return found
+ if not re.fullmatch(r'uploads/kdvp/[A-Za-z0-9_.-]+',path):return ''
+ name=Path(path).name
+ candidates=[R/folder/name for folder in ('kdvp-1','kdvp-2')]
+ found=[p for p in candidates if p.is_file() and p.resolve().is_relative_to(p.parent.resolve())]
+ if not found:return ''
+ if len(found)>1 and found[0].read_bytes()!=found[1].read_bytes():
+  raise ValueError(f'Conflicting KDvP illustrations: {name}')
+ EXTRA_IMAGES[path]=found[0]
+ return path
+
+def markdown_image(match,prefix,table=False):
+ alt,value=match.groups()
+ path=resolve_image(value.strip())
+ if not path:
+  warn(f'Illustration missing or invalid: {value}')
+  return '<span class="missing-image">'+E(alt or 'Изображение')+' (липсва файл)</span>'
+ url=E(prefix+urllib.parse.quote(path))
+ image=f'<img src="{url}" alt="{E(alt or "Изображение от приложението към акта")}">'
+ if table:return f'<a class="legal-table-image" href="{url}" target="_blank" rel="noopener">{image}</a>'
+ return f'<figure class="legal-image">{image}</figure>'
+
+def markdown_rows(block):
+ lines=block.splitlines()
+ if len(lines)<2 or not all(line.strip().startswith('|') and line.strip().endswith('|') for line in lines):return None
+ rows=[[c.strip().replace(r'\|','|') for c in re.split(r'(?<!\\)\|',line.strip()[1:-1])] for line in lines]
+ if not rows[0] or len(rows[0])!=len(rows[1]) or not all(re.fullmatch(r':?-{3,}:?',c) for c in rows[1]):return None
+ if any(len(r)!=len(rows[0]) for r in rows):return None
+ return rows[:1]+rows[2:]
+
+def markdown_cell(cell,prefix):
+ def escaped(t):return re.sub(r'&lt;br\s*/?&gt;', '<br>', E(t), flags=re.I)
+ parts=[];pos=0
+ for match in MD_IMAGE.finditer(cell):
+  parts.append(escaped(cell[pos:match.start()]));parts.append(markdown_image(match,prefix,True));pos=match.end()
+ parts.append(escaped(cell[pos:]))
+ return ''.join(parts)
+
+def markdown_table(rows,prefix):
+ def row(cells,tag):
+  return '<tr>'+''.join(f'<{tag}'+(' class="legal-image-cell"' if MD_IMAGE.search(c) else '')+'>'+markdown_cell(c,prefix)+f'</{tag}>' for c in cells)+'</tr>'
+ return '<div class="legal-table"><table><thead>'+row(rows[0],'th')+'</thead><tbody>'+''.join(row(r,'td') for r in rows[1:])+'</tbody></table></div>'
+
 def body_html(body,prefix,history=False):
  out=[];toc=[];plain=[];counts=collections.Counter();heads=0
  for b in re.split(r'\n[ \t]*\n',body.replace('\r\n','\n').strip()):
@@ -152,9 +204,17 @@ def body_html(body,prefix,history=False):
    path=cleanfile(b[9:].strip());
    if path:out.append(f'<figure class="legal-image"><img src="{prefix+urllib.parse.quote(path)}" alt="Изображение от приложението към акта" loading="lazy"></figure>')
    continue
-  m=re.match(r'^(#{2,4}) (.+)$',b,re.S)
+  rows=markdown_rows(b) if b.lstrip().startswith('|') else None
+  if rows is not None:
+   out.append(markdown_table(rows,prefix));plain.extend(c for r in rows for c in r);continue
+  image=MD_IMAGE.fullmatch(b.strip())
+  if image:
+   out.append(markdown_image(image,prefix));plain.append(image[1]);continue
+  m=re.match(r'^(#{1,4}) (.+)$',b,re.S)
   if m:
-   heads+=1;level=len(m[1]);t=m[2];key=f'section-{heads}';out.append(f'<h{level} id="{key}">{E(t).replace(chr(10),"<br>")}</h{level}>');toc.append(f'<a class="toc-level-{level}" href="#{key}">{E(t)}</a>');plain.append(t);continue
+   heads+=1;level=len(m[1]);t=m[2];key=f'section-{heads}'
+   tag=max(2,level);part_class=' class="legal-part"' if level==1 else ''
+   out.append(f'<h{tag} id="{key}"{part_class}>{E(t).replace(chr(10),"<br>")}</h{tag}>');toc.append(f'<a class="toc-level-{level}" href="#{key}">{E(t)}</a>');plain.append(t);continue
   if b.startswith(':: '):out.append(f'<p class="heading-cont">{E(b[3:]).replace(chr(10),"<br>")}</p>');plain.append(b[3:]);continue
   if b.startswith('::: '):out.append(f'<p class="article-caption">{E(b[4:])}</p>');plain.append(b[4:]);continue
   plain.append(b);m=ART.match(b)
@@ -267,5 +327,7 @@ write('robots.txt','User-agent: *\nAllow: /\nDisallow: /admin/\n'+('Sitemap: '+B
 write('llms.txt','# ПИС — Република Илирия\n\nТворчески правно-информационен проект за измислена държава. Текстовете не са реално действащо право.\n\n- [За системата]('+BASE+'about.html)\n- [Каталог]('+BASE+'catalog.html)\n\n## Нормативни актове\n'+'\n'.join(f'- [{d["title"]}]({BASE}acts/{d["code"]}.html)' for d in sorted(visible_records,key=lambda d:d['title']))+'\n')
 for directory in ['assets','admin','uploads']:
  shutil.copytree(R/directory,O/directory,dirs_exist_ok=True)
+for destination,source in EXTRA_IMAGES.items():
+ target=O/destination;target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
 (O/'admin'/'pis-index.json').write_text(json.dumps(admin_index,ensure_ascii=False),encoding='utf-8')
 (O/'.nojekyll').touch();print(f'Generated {len(records)} acts, {len(gaz)} gazette issues, {len(treaties)} treaties; court public={COURT}; {len(PAGES)} output pages.')
