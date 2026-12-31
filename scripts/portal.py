@@ -142,6 +142,55 @@ class Portal:
 <footer><span>{esc(c.get('footer'))}</span><a href="#top">{esc(l['to_top'])} ↑</a></footer>
 </div></body></html>''')
 
+    def comments_enabled(self,p):
+        return p['section']=='news' and p.get('comments_enabled',True) is not False
+
+    def visible_comments(self,items):
+        return [c for c in (items or []) if isinstance(c,dict)
+                and c.get('visible',True) is not False
+                and str(c.get('author') or '').strip()
+                and str(c.get('body') or '').strip()]
+
+    def comment_date(self,value):
+        if not value:
+            return ''
+        try:
+            dt=datetime.datetime.fromisoformat(str(value))
+            label=dt.strftime('%d.%m.%Y, %H:%M')
+            return f'<time datetime="{esc(dt.isoformat(timespec="minutes"))}">{label}</time>'
+        except (ValueError,TypeError):
+            return ''
+
+    def comment_avatar(self,c):
+        words=re.findall(r'[^\W_]+',str(c.get('author') or ''),flags=re.UNICODE)
+        initials=''.join(w[0].upper() for w in words[:2]) or '?'
+        url=self.media(c.get('avatar'))
+        if url:
+            return f'<span class="comment-avatar"><img src="{esc(url)}" alt="" loading="lazy" decoding="async" width="38" height="38"></span>'
+        return f'<span class="comment-avatar comment-initials" aria-hidden="true">{esc(initials)}</span>'
+
+    def comment_item(self,c,reply=False):
+        author=esc(str(c.get('author') or '').strip())
+        date=self.comment_date(c.get('date'))
+        date_html=' <span class="comment-separator">·</span> '+date if date else ''
+        body='<p>'+esc(str(c.get('body') or '').strip()).replace('\n','<br>')+'</p>'
+        children='' if reply else ''.join(self.comment_item(r,True) for r in self.visible_comments(c.get('replies')))
+        replies='<ol class="comment-replies" aria-label="Отговори">'+children+'</ol>' if children else ''
+        return f'<li class="citizen-comment"><div class="comment-header">{self.comment_avatar(c)}<div class="comment-meta"><strong>{author}</strong>{date_html}</div></div><div class="comment-body">{body}</div>{replies}</li>'
+
+    def comment_count(self,p):
+        comments=self.visible_comments(p.get('comments'))
+        return sum(1+len(self.visible_comments(c.get('replies'))) for c in comments)
+
+    def comments(self,p):
+        if not self.comments_enabled(p):
+            return ''
+        items=self.visible_comments(p.get('comments'))
+        count=self.comment_count(p)
+        note='<p class="comment-note">Фиктивни коментари на жители на Република Илирия.</p>'
+        body='<ol class="comment-list">'+''.join(self.comment_item(c) for c in items)+'</ol>' if items else '<p class="comment-empty">Все още няма коментари.</p>'
+        return f'<section class="citizen-comments" id="comments" aria-labelledby="comments-title"><h2 id="comments-title">Коментари на гражданите ({count})</h2>{note}{body}</section>'
+
     def story(self,p,full=False,archive=False):
         k=p['org']
         source=self.publishers.get(k,k)
@@ -158,7 +207,12 @@ class Portal:
         if full:
             pics=''.join(self.figure(a.get('image'),a.get('caption'),p['title']) for a in p.get('gallery') or [])
             rest=prose(p.get('body'))+('<div class="gallery">'+pics+'</div>' if pics else '')+self.files(p)
-        return f'<article class="story"{attr}><div class="summary"><div>{meta}{title}{lead}</div>{image}</div>{rest}</article>'
+        comment_link=''
+        if not full and self.comments_enabled(p):
+            count=self.comment_count(p)
+            if count:
+                comment_link='<p class="comment-link">'+link(p['url']+'#comments','1 коментар' if count==1 else f'{count} коментара')+'</p>'
+        return f'<article class="story"{attr}><div class="summary"><div>{meta}{title}{lead}{comment_link}</div>{image}</div>{rest}</article>'
 
     def filters(self,options,placeholder):
         l=self.labels
@@ -207,6 +261,6 @@ class Portal:
             self.page(key,l[key],key,'<h1>'+esc(l[key])+'</h1>'+self.archive([p for p in self.posts if p['section']==key]))
         for post in self.posts:
             key=post['section']
-            self.page(post['url'][:-5],post['title'],key,'<div class="detail"><p>‹ '+link(key+'.html',l[key])+'</p>'+self.story(post,True)+'</div>')
+            self.page(post['url'][:-5],post['title'],key,'<div class="detail"><p>‹ '+link(key+'.html',l[key])+'</p>'+self.story(post,True)+self.comments(post)+'</div>')
         if 'country' in self.pages:
             self.page('country',self.country['title'],'country',self.encyclopedia())

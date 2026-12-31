@@ -489,6 +489,83 @@ collections:
         allow_multiple: false
         choose_url: false
       collapsed: true
+    - name: comments_enabled
+      label: Показвай коментари под новината
+      widget: boolean
+      required: false
+      default: true
+      hint: Важи само за раздел Новини. Изключването скрива секцията, без да изтрива записите.
+    - name: comments
+      label: Коментари на гражданите (фиктивни)
+      widget: list
+      required: false
+      collapsed: true
+      summary: '{{fields.author}} — {{fields.body}}'
+      hint: Редът в списъка е редът на показване. Можеш да скриваш отделни коментари, да ги пренареждаш и да добавяш отговори.
+      fields:
+      - name: visible
+        label: Показвай коментара
+        widget: boolean
+        default: true
+        required: false
+      - name: author
+        label: Име или псевдоним
+        widget: string
+        required: true
+      - name: avatar
+        label: Профилна снимка
+        widget: image
+        required: false
+        media_folder: /uploads/portal
+        public_folder: /uploads/portal
+        hint: Незадължително. При липса на снимка се показват инициали.
+      - name: date
+        label: Дата и час
+        widget: datetime
+        date_format: DD.MM.YYYY
+        time_format: HH:mm
+        format: YYYY-MM-DDTHH:mm
+        picker_utc: true
+        required: false
+      - name: body
+        label: Текст на коментара
+        widget: text
+        required: true
+      - name: replies
+        label: Отговори
+        widget: list
+        required: false
+        collapsed: true
+        summary: '{{fields.author}} — {{fields.body}}'
+        fields:
+        - name: visible
+          label: Показвай отговора
+          widget: boolean
+          default: true
+          required: false
+        - name: author
+          label: Име или псевдоним
+          widget: string
+          required: true
+        - name: avatar
+          label: Профилна снимка
+          widget: image
+          required: false
+          media_folder: /uploads/portal
+          public_folder: /uploads/portal
+          hint: Незадължително. При липса на снимка се показват инициали.
+        - name: date
+          label: Дата и час
+          widget: datetime
+          date_format: DD.MM.YYYY
+          time_format: HH:mm
+          format: YYYY-MM-DDTHH:mm
+          picker_utc: true
+          required: false
+        - name: body
+          label: Текст на отговора
+          widget: text
+          required: true
   - delete: false
     name: pis_texts
     label: Текстове на ПИС

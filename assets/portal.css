@@ -132,3 +132,30 @@ body,.paper{background:white;border:0;margin:0;box-shadow:none}
 .detail .story{break-inside:auto}
 a{color:inherit;text-decoration:none}
 }
+
+/* Citizen discussion — static fictional editorial entries, separate from the article. */
+.citizen-comments{margin-top:24px;padding-top:6px;border-top:2px solid var(--ink);scroll-margin-top:12px}
+.citizen-comments h2{margin:8px 0 9px;padding:8px 12px;background:var(--mist);font:bold 17px/1.45 var(--sans)}
+.comment-note,.comment-empty{font:13px/1.5 var(--sans);color:#4b6175;margin:10px 0 16px}
+.comment-empty{background:#f8fafc;padding:12px;border:1px solid var(--line)}
+.comment-list,.comment-replies{list-style:none;padding:0;margin:0}
+.citizen-comment{border-bottom:1px dotted var(--line);padding:14px 0}
+.comment-meta{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font:13px/1.5 var(--sans);color:#43586d}
+.comment-meta strong{font-size:15px;color:var(--ink)}
+.comment-meta time{font-weight:normal}
+.comment-body{font:16px/1.5 Georgia,"Times New Roman",serif;margin-top:6px;overflow-wrap:anywhere}
+.comment-body p:last-child{margin:0}
+.comment-replies{margin:12px 0 0 22px;padding-left:14px;border-left:2px solid var(--line)}
+.comment-replies .citizen-comment{padding:10px 0 10px 0}
+.comment-replies .citizen-comment:last-child{border:0;padding-bottom:0}
+.comment-link{margin:9px 0 0;font:13px/1.4 var(--sans)}
+@media(max-width:695px){.comment-replies{margin-left:10px;padding-left:10px}.comment-meta{gap:5px}}
+@media print{.citizen-comments,.comment-link{display:none!important}}
+
+/* Optional avatars of fictional commenters; initials for missing images. */
+.comment-header{display:flex;align-items:center;gap:10px;min-width:0}
+.comment-header .comment-meta{flex:1;min-width:0}
+.comment-avatar{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid #c3d0db;background:#e6e9ed;border-radius:50%;overflow:hidden}
+.comment-avatar img{display:block;width:100%;height:100%;object-fit:cover}
+.comment-initials{color:#43586d;font:bold 13px/1 var(--sans)}
+.comment-replies .comment-avatar{flex-basis:32px;width:32px;height:32px;font-size:12px}
